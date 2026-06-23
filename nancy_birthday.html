@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday Nancy! 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffe0f0 0%, #ffd6ec 40%, #fce4ff 100%);
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating hearts background */
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .heart {
+    position: absolute;
+    font-size: 1.4rem;
+    opacity: 0.18;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0.18; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Title */
+  .title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2rem, 6vw, 3.6rem);
+    color: #c2185b;
+    text-align: center;
+    z-index: 1;
+    text-shadow: 2px 3px 0 #f8bbd0;
+    letter-spacing: 1px;
+    animation: bounceIn 0.8s cubic-bezier(.36,1.6,.58,1) both;
+  }
+  .subtitle {
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    color: #ad1457;
+    text-align: center;
+    z-index: 1;
+    margin-top: 6px;
+    margin-bottom: 28px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    animation: bounceIn 0.9s cubic-bezier(.36,1.6,.58,1) 0.1s both;
+  }
+
+  @keyframes bounceIn {
+    0%   { opacity: 0; transform: scale(0.5) translateY(-30px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* Cake wrapper */
+  .cake-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #cakeSvg {
+    width: min(320px, 90vw);
+    height: auto;
+    filter: drop-shadow(0 8px 24px rgba(194,24,91,0.18));
+    animation: cakeEntrance 1s cubic-bezier(.36,1.6,.58,1) 0.2s both;
+  }
+
+  @keyframes cakeEntrance {
+    0%   { opacity: 0; transform: translateY(40px) scale(0.85); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Buttons */
+  .controls {
+    display: flex;
+    gap: 14px;
+    margin-top: 28px;
+    z-index: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    padding: 13px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-3px) scale(1.04); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-blow {
+    background: linear-gradient(135deg, #f48fb1, #e91e8c);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(233,30,140,0.35);
+  }
+  .btn-cut {
+    background: linear-gradient(135deg, #ce93d8, #9c27b0);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(156,39,176,0.35);
+  }
+  .btn-reset {
+    background: linear-gradient(135deg, #80cbc4, #00897b);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(0,137,123,0.35);
+    display: none;
+  }
+
+  /* Message */
+  .message {
+    margin-top: 22px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ad1457;
+    text-align: center;
+    z-index: 1;
+    min-height: 32px;
+    transition: opacity 0.3s;
+    letter-spacing: 0.5px;
+  }
+
+  /* Confetti canvas */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Knife slash animation */
+  @keyframes knifeSlash {
+    0%   { transform: translate(-60px, -80px) rotate(-35deg); opacity: 0; }
+    20%  { opacity: 1; }
+    60%  { transform: translate(0px, 0px) rotate(-35deg); opacity: 1; }
+    100% { transform: translate(30px, 40px) rotate(-35deg); opacity: 0; }
+  }
+  #knifeEl { animation: none; pointer-events: none; }
+  #knifeEl.slashing { animation: knifeSlash 0.7s cubic-bezier(.4,0,.2,1) forwards; }
+
+  /* Left half slides left and rotates slightly */
+  @keyframes splitLeft {
+    0%   { transform: translateX(0) rotate(0deg); }
+    30%  { transform: translateX(-4px) rotate(-1deg); }
+    60%  { transform: translateX(-28px) rotate(-4deg); }
+    80%  { transform: translateX(-34px) rotate(-5deg) translateY(3px); }
+    100% { transform: translateX(-32px) rotate(-4.5deg) translateY(4px); }
+  }
+  /* Right half slides right and rotates slightly */
+  @keyframes splitRight {
+    0%   { transform: translateX(0) rotate(0deg); }
+    30%  { transform: translateX(4px) rotate(1deg); }
+    60%  { transform: translateX(28px) rotate(4deg); }
+    80%  { transform: translateX(34px) rotate(5deg) translateY(3px); }
+    100% { transform: translateX(32px) rotate(4.5deg) translateY(4px); }
+  }
+  /* Whole cake shake on impact */
+  @keyframes cakeShake {
+    0%   { transform: translateY(0) rotate(0deg); }
+    15%  { transform: translateY(-6px) rotate(-1.5deg); }
+    30%  { transform: translateY(3px) rotate(1deg); }
+    45%  { transform: translateY(-4px) rotate(-0.8deg); }
+    60%  { transform: translateY(2px) rotate(0.5deg); }
+    80%  { transform: translateY(-1px) rotate(-0.2deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+  }
+  #cakeSvg.shaking { animation: cakeShake 0.5s ease-out; }
+  #leftHalf.splitting  { animation: splitLeft  0.9s cubic-bezier(.4,0,.2,1) 0.3s forwards; }
+  #rightHalf.splitting { animation: splitRight 0.9s cubic-bezier(.4,0,.2,1) 0.3s forwards; }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="title">Happy Birthday</div>
+<div class="subtitle">✨ Nancy Poo ✨</div>
+
+<div class="cake-wrap">
+  <svg id="cakeSvg" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- clip left half: everything left of x=150 -->
+      <clipPath id="clipLeft">
+        <rect x="0" y="0" width="150" height="340"/>
+      </clipPath>
+      <!-- clip right half: everything right of x=150 -->
+      <clipPath id="clipRight">
+        <rect x="150" y="0" width="150" height="340"/>
+      </clipPath>
+    </defs>
+
+    <!-- Shadow -->
+    <ellipse cx="150" cy="282" rx="95" ry="12" fill="#e91e8c" opacity="0.12"/>
+
+    <!-- ── LEFT HALF (clipped) ── -->
+    <g id="leftHalf" clip-path="url(#clipLeft)">
+      <!-- Bottom layer -->
+      <rect x="48" y="220" width="204" height="48" rx="10" fill="#f06292"/>
+      <ellipse cx="150" cy="220" rx="102" ry="16" fill="#f48fb1"/>
+      <ellipse cx="150" cy="268" rx="102" ry="16" fill="#c2185b" opacity="0.4"/>
+      <!-- Bottom frosting drips -->
+      <ellipse cx="85"  cy="218" rx="12" ry="9" fill="#fff" opacity="0.85"/>
+      <ellipse cx="120" cy="214" rx="10" ry="8" fill="#fff" opacity="0.85"/>
+      <!-- Bottom sprinkles -->
+      <rect x="72"  y="232" width="12" height="4" rx="2" fill="#fff59d" transform="rotate(-20 72 232)"/>
+      <rect x="105" y="240" width="12" height="4" rx="2" fill="#80deea" transform="rotate(15 105 240)"/>
+      <rect x="140" y="228" width="12" height="4" rx="2" fill="#f48fb1" transform="rotate(-10 140 228)"/>
+      <!-- Middle layer -->
+      <rect x="68" y="172" width="164" height="48" rx="9" fill="#f06292"/>
+      <ellipse cx="150" cy="172" rx="82" ry="14" fill="#f48fb1"/>
+      <ellipse cx="150" cy="220" rx="82" ry="14" fill="#c2185b" opacity="0.35"/>
+      <!-- Middle frosting drips -->
+      <ellipse cx="90"  cy="171" rx="10" ry="8" fill="#fff" opacity="0.85"/>
+      <ellipse cx="120" cy="168" rx="9"  ry="7" fill="#fff" opacity="0.85"/>
+      <!-- Middle sprinkles -->
+      <rect x="88"  y="185" width="10" height="4" rx="2" fill="#ffe082" transform="rotate(10 88 185)"/>
+      <rect x="118" y="192" width="10" height="4" rx="2" fill="#80cbc4" transform="rotate(-20 118 192)"/>
+      <!-- Top layer -->
+      <rect x="88" y="130" width="124" height="42" rx="8" fill="#f06292"/>
+      <ellipse cx="150" cy="130" rx="62" ry="12" fill="#f48fb1"/>
+      <ellipse cx="150" cy="172" rx="62" ry="12" fill="#c2185b" opacity="0.3"/>
+      <!-- Top frosting drips -->
+      <ellipse cx="104" cy="129" rx="9" ry="7" fill="#fff" opacity="0.85"/>
+      <ellipse cx="132" cy="126" rx="8" ry="6" fill="#fff" opacity="0.85"/>
+      <!-- Cake inner cross-section (revealed on cut) -->
+      <rect id="innerLeft" x="120" y="130" width="30" height="138" fill="#ffcdd2" opacity="0"/>
+    </g>
+
+    <!-- ── RIGHT HALF (clipped) ── -->
+    <g id="rightHalf" clip-path="url(#clipRight)">
+      <!-- Bottom layer -->
+      <rect x="48" y="220" width="204" height="48" rx="10" fill="#f06292"/>
+      <ellipse cx="150" cy="220" rx="102" ry="16" fill="#f48fb1"/>
+      <ellipse cx="150" cy="268" rx="102" ry="16" fill="#c2185b" opacity="0.4"/>
+      <!-- Bottom frosting drips -->
+      <ellipse cx="155" cy="217" rx="12" ry="9" fill="#fff" opacity="0.85"/>
+      <ellipse cx="190" cy="213" rx="10" ry="8" fill="#fff" opacity="0.85"/>
+      <ellipse cx="222" cy="218" rx="11" ry="9" fill="#fff" opacity="0.85"/>
+      <!-- Bottom sprinkles -->
+      <rect x="172" y="238" width="12" height="4" rx="2" fill="#b39ddb" transform="rotate(25 172 238)"/>
+      <rect x="205" y="232" width="12" height="4" rx="2" fill="#a5d6a7" transform="rotate(-15 205 232)"/>
+      <!-- Middle layer -->
+      <rect x="68" y="172" width="164" height="48" rx="9" fill="#f06292"/>
+      <ellipse cx="150" cy="172" rx="82" ry="14" fill="#f48fb1"/>
+      <ellipse cx="150" cy="220" rx="82" ry="14" fill="#c2185b" opacity="0.35"/>
+      <!-- Middle frosting drips -->
+      <ellipse cx="150" cy="171" rx="10" ry="8" fill="#fff" opacity="0.85"/>
+      <ellipse cx="180" cy="167" rx="9"  ry="7" fill="#fff" opacity="0.85"/>
+      <ellipse cx="210" cy="171" rx="9"  ry="7" fill="#fff" opacity="0.85"/>
+      <!-- Middle sprinkles -->
+      <rect x="152" y="183" width="10" height="4" rx="2" fill="#ef9a9a" transform="rotate(30 152 183)"/>
+      <rect x="182" y="191" width="10" height="4" rx="2" fill="#ce93d8" transform="rotate(-10 182 191)"/>
+      <!-- Top layer -->
+      <rect x="88" y="130" width="124" height="42" rx="8" fill="#f06292"/>
+      <ellipse cx="150" cy="130" rx="62" ry="12" fill="#f48fb1"/>
+      <ellipse cx="150" cy="172" rx="62" ry="12" fill="#c2185b" opacity="0.3"/>
+      <!-- Top frosting drips -->
+      <ellipse cx="160" cy="129" rx="9" ry="7" fill="#fff" opacity="0.85"/>
+      <ellipse cx="190" cy="127" rx="8" ry="6" fill="#fff" opacity="0.85"/>
+      <!-- Cake inner cross-section (revealed on cut) -->
+      <rect id="innerRight" x="150" y="130" width="30" height="138" fill="#ffcdd2" opacity="0"/>
+    </g>
+
+    <!-- ── CANDLE + NAME (unclipped, always full) ── -->
+    <g id="candleGroup">
+      <!-- Candle body -->
+      <rect x="141" y="55" width="18" height="75" rx="4" fill="#fff59d"/>
+      <rect x="141" y="65" width="18" height="5" rx="1" fill="#f48fb1" opacity="0.7"/>
+      <rect x="141" y="80" width="18" height="5" rx="1" fill="#80deea" opacity="0.7"/>
+      <rect x="141" y="95" width="18" height="5" rx="1" fill="#f48fb1" opacity="0.7"/>
+      <rect x="141" y="110" width="18" height="5" rx="1" fill="#80deea" opacity="0.7"/>
+      <!-- Wick -->
+      <line x1="150" y1="55" x2="150" y2="44" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Nancy name on cake (unclipped) -->
+    <text id="nancyText" x="150" y="158" text-anchor="middle" font-family="Pacifico, cursive" font-size="16" fill="#fff" opacity="0.95">Nancy 🤍</text>
+
+    <!-- Flame (unclipped, above everything) -->
+    <g id="flameGroup">
+      <ellipse cx="150" cy="34" rx="13" ry="18" fill="#FFA726" opacity="0.9"/>
+      <ellipse cx="150" cy="29" rx="9"  ry="13" fill="#FFD54F" opacity="0.9"/>
+      <ellipse cx="150" cy="26" rx="5"  ry="8"  fill="#FFFF8D" opacity="0.85"/>
+    </g>
+
+    <!-- Blown out smoke (unclipped) -->
+    <g id="smokeGroup" style="display:none;">
+      <ellipse cx="150" cy="42" rx="4" ry="2" fill="#bbb" opacity="0.5"/>
+      <ellipse cx="148" cy="35" rx="3" ry="2" fill="#bbb" opacity="0.35"/>
+      <ellipse cx="152" cy="28" rx="2" ry="2" fill="#bbb" opacity="0.2"/>
+    </g>
+
+    <!-- Animated knife (hidden until cut) -->
+    <g id="knifeEl" style="display:none;">
+      <!-- blade -->
+      <polygon points="155,100 165,105 200,175 185,170" fill="#ddd" stroke="#aaa" stroke-width="1"/>
+      <!-- handle -->
+      <rect x="155" y="88" width="14" height="22" rx="3" fill="#795548"/>
+      <rect x="157" y="91" width="10" height="3" rx="1" fill="#5d4037" opacity="0.6"/>
+    </g>
+
+    <!-- Cut line flash -->
+    <line id="cutLine" x1="150" y1="125" x2="150" y2="280" stroke="#fff" stroke-width="2.5"
+          stroke-dasharray="6,4" opacity="0" stroke-linecap="round"/>
+  </svg>
+
+  <div class="controls">
+    <button class="btn btn-blow" id="blowBtn" onclick="blowCandle()">🌬️ Blow Candle</button>
+    <button class="btn btn-cut"  id="cutBtn"  onclick="cutCake()"   disabled>🔪 Cut Cake</button>
+    <button class="btn btn-reset" id="resetBtn" onclick="resetCake()">🎉 Again!</button>
+  </div>
+
+  <div class="message" id="message">💨 Blow out the candle, Nancy!</div>
+</div>
+
+<script>
+/* --- floating hearts --- */
+const hb = document.getElementById('heartsBg');
+const emojis = ['🩷','💕','🌸','💖','✨','🎀','💗'];
+for (let i = 0; i < 22; i++) {
+  const h = document.createElement('span');
+  h.classList.add('heart');
+  h.textContent = emojis[i % emojis.length];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.animationDuration = (6 + Math.random() * 8) + 's';
+  h.style.animationDelay = (Math.random() * 8) + 's';
+  h.style.fontSize = (1 + Math.random() * 1.4) + 'rem';
+  hb.appendChild(h);
+}
+
+/* --- flame animation --- */
+let flameTick = 0;
+let flameAnim;
+function animateFlame() {
+  flameTick += 0.12;
+  const s = 1 + Math.sin(flameTick) * 0.08;
+  const dy = Math.sin(flameTick * 1.3) * 2;
+  document.getElementById('flameGroup').setAttribute('transform', `translate(0,${dy}) scale(1,${s})`);
+  flameAnim = requestAnimationFrame(animateFlame);
+}
+animateFlame();
+
+/* --- confetti --- */
+const canvas = document.getElementById('confettiCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+const confettiColors = ['#f48fb1','#ce93d8','#80deea','#fff59d','#a5d6a7','#ef9a9a','#fff'];
+let particles = [];
+let confettiRunning = false;
+
+function spawnConfetti() {
+  particles = [];
+  for (let i = 0; i < 140; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: -10 - Math.random() * 200,
+      w: 6 + Math.random() * 8,
+      h: 10 + Math.random() * 8,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+      vy: 2.5 + Math.random() * 3.5,
+      vx: (Math.random() - 0.5) * 2.5,
+      rot: Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 6,
+    });
+  }
+  confettiRunning = true;
+  drawConfetti();
+}
+
+function drawConfetti() {
+  if (!confettiRunning) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.y  += p.vy;
+    p.x  += p.vx;
+    p.rot += p.rotV;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot * Math.PI / 180);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  });
+  particles = particles.filter(p => p.y < canvas.height + 20);
+  if (particles.length) requestAnimationFrame(drawConfetti);
+  else { confettiRunning = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+}
+
+/* --- blow candle --- */
+let lit = true, cut = false;
+function blowCandle() {
+  if (!lit) return;
+  lit = false;
+  cancelAnimationFrame(flameAnim);
+  document.getElementById('flameGroup').style.display = 'none';
+  document.getElementById('smokeGroup').style.display = 'block';
+  document.getElementById('blowBtn').disabled = true;
+  document.getElementById('message').textContent = '✨ Candle blown out! Now cut the cake!';
+  setTimeout(() => {
+    document.getElementById('smokeGroup').style.display = 'none';
+    document.getElementById('cutBtn').disabled = false;
+  }, 1400);
+}
+
+/* --- cut cake --- */
+function cutCake() {
+  if (cut || lit) return;
+  cut = true;
+  document.getElementById('cutBtn').disabled = true;
+
+  const svg      = document.getElementById('cakeSvg');
+  const knife    = document.getElementById('knifeEl');
+  const cutLine  = document.getElementById('cutLine');
+  const leftHalf = document.getElementById('leftHalf');
+  const rightHalf= document.getElementById('rightHalf');
+  const innerL   = document.getElementById('innerLeft');
+  const innerR   = document.getElementById('innerRight');
+
+  // Step 1: show knife + slash animation
+  knife.style.display = 'block';
+  knife.classList.add('slashing');
+  document.getElementById('message').textContent = '🔪 Cutting...';
+
+  // Step 2: shake the whole cake as knife lands
+  setTimeout(() => {
+    svg.classList.add('shaking');
+    cutLine.setAttribute('opacity', '1');
+  }, 350);
+
+  // Step 3: reveal inner cross-section + split halves apart
+  setTimeout(() => {
+    svg.classList.remove('shaking');
+    knife.style.display = 'none';
+    cutLine.setAttribute('opacity', '0');
+    // Fade out candle and name as cake splits
+    document.getElementById('candleGroup').style.opacity = '0';
+    document.getElementById('candleGroup').style.transition = 'opacity 0.4s';
+    document.getElementById('nancyText').style.opacity = '0';
+    document.getElementById('nancyText').style.transition = 'opacity 0.4s';
+    // Show the pink inner sponge
+    innerL.setAttribute('opacity', '1');
+    innerR.setAttribute('opacity', '1');
+    // Slide the halves apart
+    leftHalf.classList.add('splitting');
+    rightHalf.classList.add('splitting');
+    spawnConfetti();
+    document.getElementById('message').textContent = '🎂 Happy Birthday Nancy Poo! 🎉💖';
+  }, 750);
+
+  // Step 4: show reset button
+  setTimeout(() => {
+    document.getElementById('resetBtn').style.display = 'inline-block';
+    document.getElementById('blowBtn').style.display = 'none';
+    document.getElementById('cutBtn').style.display  = 'none';
+  }, 1200);
+}
+
+/* --- reset --- */
+function resetCake() {
+  lit = true; cut = false;
+  document.getElementById('flameGroup').style.display = 'block';
+  document.getElementById('smokeGroup').style.display = 'none';
+  document.getElementById('cutLine').setAttribute('opacity', '0');
+  document.getElementById('knifeEl').style.display = 'none';
+  document.getElementById('knifeEl').classList.remove('slashing');
+  // Reset split halves
+  const lh = document.getElementById('leftHalf');
+  const rh = document.getElementById('rightHalf');
+  lh.classList.remove('splitting');
+  rh.classList.remove('splitting');
+  // Force reflow so animation re-triggers next time
+  void lh.offsetWidth;
+  void rh.offsetWidth;
+  // Restore candle and name
+  const cg = document.getElementById('candleGroup');
+  const nt = document.getElementById('nancyText');
+  cg.style.transition = 'none';
+  cg.style.opacity = '1';
+  nt.style.transition = 'none';
+  nt.style.opacity = '0.95';
+  document.getElementById('innerLeft').setAttribute('opacity', '0');
+  document.getElementById('innerRight').setAttribute('opacity', '0');
+  document.getElementById('blowBtn').disabled = false;
+  document.getElementById('blowBtn').style.display = 'inline-block';
+  document.getElementById('cutBtn').disabled  = true;
+  document.getElementById('cutBtn').style.display  = 'inline-block';
+  document.getElementById('resetBtn').style.display = 'none';
+  document.getElementById('message').textContent = '💨 Blow out the candle, Nancy!';
+  animateFlame();
+}
+</script>
+</body>
+</html>
